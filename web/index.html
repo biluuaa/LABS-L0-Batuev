@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Заказы</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+    input, button { padding: 10px; font-size: 16px; margin: 5px 0; }
+    pre { background: #f9f9f9; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h2>🔍 Просмотр заказа по order_uid</h2>
+  <input type="text" id="orderId" placeholder="Например: b563feb7b2b84b6test" size="50" />
+  <br>
+  <button onclick="fetchOrder()">Показать заказ</button>
+  <div id="result"></div>
+
+  <script>
+    async function fetchOrder() {
+      const id = document.getElementById('orderId').value.trim();
+      if (!id) {
+        document.getElementById('result').innerHTML = '<p class="error">Введите order_uid</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/order/${encodeURIComponent(id)}`);
+        const data = await res.json();
+        const resultDiv = document.getElementById('result');
+        if (res.ok) {
+          resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        } else {
+          resultDiv.innerHTML = '<p class="error">Заказ не найден</p>';
+        }
+      } catch (e) {
+        document.getElementById('result').innerHTML = '<p class="error">Ошибка подключения к серверу</p>';
+      }
+    }
+  </script>
+</body>
+</html>
